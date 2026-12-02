@@ -2,8 +2,12 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>公共卫生刷题工具 · 手机优化版</title>
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="公卫刷题">
     <style>
         :root {
             --primary: #4f46e5;
@@ -24,10 +28,11 @@
             --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
             --shadow-hover: 0 8px 30px rgba(15, 23, 42, 0.1);
             --radius: 16px;
-            --radius-sm: 10px;
+            --radius-sm: 12px;
             --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; }
         @media (prefers-color-scheme: dark) {
             :root {
                 --primary: #6366f1;
@@ -49,87 +54,75 @@
                 --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.4);
             }
         }
-        html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        html { font-size: 16px; -webkit-text-size-adjust: 100%; touch-action: manipulation; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
             background: var(--bg);
             display: flex;
-            justify-content: center;
+            flex-direction: column;
             min-height: 100vh;
-            padding: 12px;
+            min-height: -webkit-fill-available;
             color: var(--text);
             line-height: 1.6;
+            padding: 0;
+            overflow-x: hidden;
         }
         .container {
             width: 100%;
-            max-width: 720px;
+            max-width: 100%;
             background: var(--card);
-            border-radius: var(--radius);
-            box-shadow: var(--shadow);
+            border-radius: 0;
+            box-shadow: none;
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            margin: 0 auto;
-            border: 1px solid var(--border);
+            flex: 1;
+            min-height: 100vh;
+            min-height: -webkit-fill-available;
+            border: none;
+            position: relative;
         }
-        /* 页面标题 */
+        /* 页面标题 - 粘性定位 */
         .app-title {
             background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
             color: white;
             text-align: center;
-            padding: 16px 16px;
-            font-size: 1.1rem;
+            padding: calc(12px + var(--safe-top)) 16px 14px;
+            font-size: 1rem;
             font-weight: 700;
-            letter-spacing: 0.05em;
-            position: relative;
-            overflow: hidden;
-        }
-        .app-title::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
-            animation: shimmer 3s ease-in-out infinite;
-        }
-        @keyframes shimmer {
-            0%, 100% { transform: translateX(-100%) rotate(15deg); opacity: 0; }
-            50% { transform: translateX(100%) rotate(15deg); opacity: 1; }
-        }
-        .app-title span { font-size: 1.3rem; margin: 0 4px; position: relative; z-index: 1; }
-        .app-title-text { position: relative; z-index: 1; }
-
-        /* 顶部工具栏 */
-        .toolbar {
-            background: var(--card);
-            border-bottom: 1px solid var(--border);
-            padding: 10px 12px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            align-items: center;
+            letter-spacing: 0.03em;
             position: sticky;
             top: 0;
-            z-index: 10;
-            backdrop-filter: blur(8px);
-            background: rgba(255,255,255,0.9);
+            z-index: 50;
+            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.2);
         }
-        @media (prefers-color-scheme: dark) {
-            .toolbar { background: rgba(30, 41, 59, 0.9); }
-        }
-        .tool-group {
+        .app-title span { font-size: 1.2rem; margin: 0 3px; }
+        /* 顶部工具栏 */
+        .toolbar {
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: saturate(180%) blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 8px 10px;
             display: flex;
+            flex-wrap: wrap;
             gap: 6px;
             align-items: center;
-            flex-wrap: wrap;
+            position: sticky;
+            top: 54px;
+            top: calc(54px + var(--safe-top));
+            z-index: 40;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
         }
+        @media (prefers-color-scheme: dark) {
+            .toolbar { background: rgba(30, 41, 59, 0.95); }
+        }
+        .tool-group { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
         .btn {
-            padding: 7px 12px;
-            border-radius: 10px;
+            padding: 6px 10px;
+            border-radius: 8px;
             font-weight: 600;
-            font-size: 0.75rem;
+            font-size: 0.7rem;
             border: 1px solid var(--border);
             background: var(--card);
             color: var(--text-secondary);
@@ -138,530 +131,163 @@
             white-space: nowrap;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             touch-action: manipulation;
+            min-height: 36px;
         }
-        .btn:active { transform: scale(0.96); }
-        .btn:hover {
-            background: var(--primary-light);
-            border-color: var(--primary);
-            color: var(--primary);
-        }
-        .btn.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-            box-shadow: 0 2px 8px rgba(79, 70, 229, 0.3);
-        }
-        .btn:disabled {
-            opacity: 0.4;
-            cursor: not-allowed;
-            transform: none;
-        }
-        .wrong-badge {
-            position: relative;
-        }
-        .wrong-badge::after {
-            content: attr(data-count);
-            background: var(--error);
-            color: white;
-            font-size: 0.6rem;
-            font-weight: 700;
-            padding: 1px 5px;
-            border-radius: 10px;
-            margin-left: 4px;
-            display: inline-block;
-            line-height: 1.2;
-            min-width: 1.2rem;
-            text-align: center;
-        }
-        .filter-badge {
-            position: relative;
-        }
-        .filter-badge.active::after {
-            content: '';
-            position: absolute;
-            bottom: -2px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 6px;
-            height: 6px;
-            background: var(--primary);
-            border-radius: 50%;
-        }
-        .search-box {
-            flex: 1 1 140px;
-            min-width: 140px;
-            position: relative;
-        }
-        .search-box input {
-            width: 100%;
-            padding: 8px 12px 8px 36px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            font-size: 0.8rem;
-            outline: none;
-            background: var(--bg);
-            color: var(--text);
-            transition: var(--transition);
-            -webkit-appearance: none;
-        }
-        .search-box input:focus {
-            border-color: var(--primary);
-            background: var(--card);
-            box-shadow: 0 0 0 3px var(--primary-light);
-        }
+        .btn:active { transform: scale(0.95); }
+        .btn:hover { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+        .btn.active { background: var(--primary); color: white; border-color: var(--primary); box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25); }
+        .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+        .wrong-badge { position: relative; }
+        .wrong-badge::after { content: attr(data-count); background: var(--error); color: white; font-size: 0.55rem; font-weight: 700; padding: 1px 4px; border-radius: 8px; margin-left: 3px; display: inline-block; line-height: 1.2; min-width: 1rem; text-align: center; }
+        .search-box { flex: 1 1 120px; min-width: 100px; position: relative; }
+        .search-box input { width: 100%; padding: 7px 10px 7px 32px; border-radius: 8px; border: 1px solid var(--border); font-size: 0.75rem; outline: none; background: var(--bg); color: var(--text); transition: var(--transition); -webkit-appearance: none; }
+        .search-box input:focus { border-color: var(--primary); background: var(--card); box-shadow: 0 0 0 3px var(--primary-light); }
         .search-box input::placeholder { color: var(--text-muted); }
-        .search-icon {
-            position: absolute;
-            left: 10px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--text-muted);
-            font-size: 0.8rem;
-            pointer-events: none;
-        }
-        .search-dropdown {
-            position: absolute;
-            top: calc(100% + 6px);
-            left: 0;
-            right: 0;
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            max-height: 220px;
-            overflow-y: auto;
-            display: none;
-            box-shadow: var(--shadow-hover);
-            z-index: 20;
-        }
+        .search-icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: 0.75rem; pointer-events: none; }
+        .search-dropdown { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: var(--card); border: 1px solid var(--border); border-radius: 10px; max-height: 200px; overflow-y: auto; display: none; box-shadow: var(--shadow-hover); z-index: 30; }
         .search-dropdown.show { display: block; animation: slideDown 0.15s ease-out; }
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .search-item {
-            padding: 10px 12px;
-            cursor: pointer;
-            font-size: 0.8rem;
-            border-bottom: 1px solid var(--border);
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            transition: var(--transition);
-        }
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+        .search-item { padding: 10px 12px; cursor: pointer; font-size: 0.75rem; border-bottom: 1px solid var(--border); display: flex; gap: 6px; align-items: center; transition: var(--transition); }
         .search-item:last-child { border-bottom: none; }
         .search-item:hover { background: var(--primary-light); }
-        .search-item .id {
-            font-weight: 700;
-            color: var(--primary);
-            min-width: 2rem;
-            font-size: 0.7rem;
-            background: var(--primary-light);
-            padding: 2px 6px;
-            border-radius: 6px;
-        }
-        .search-item .type-tag {
-            font-size: 0.6rem;
-            padding: 1px 6px;
-            border-radius: 4px;
-            font-weight: 600;
-        }
+        .search-item .id { font-weight: 700; color: var(--primary); min-width: 1.8rem; font-size: 0.65rem; background: var(--primary-light); padding: 2px 5px; border-radius: 5px; }
+        .search-item .type-tag { font-size: 0.55rem; padding: 1px 5px; border-radius: 4px; font-weight: 600; }
         .search-item .type-tag.single { background: #dbeafe; color: #2563eb; }
         .search-item .type-tag.multiple { background: #fef3c7; color: #b45309; }
         .search-item .type-tag.truefalse { background: #dcfce7; color: #166534; }
-
+        /* 筛选面板 */
+        .filter-panel { background: var(--bg); border-top: 1px solid var(--border); padding: 8px 10px; display: none; position: sticky; top: 110px; top: calc(110px + var(--safe-top)); z-index: 35; }
+        .filter-panel.show { display: block; animation: slideDown 0.2s ease-out; }
+        .filter-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .filter-label { font-size: 0.65rem; color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
+        .filter-toggles { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; }
+        .filter-toggle { padding: 5px 10px; border-radius: 20px; font-size: 0.65rem; font-weight: 600; border: 1px solid var(--border); background: var(--card); color: var(--text-secondary); cursor: pointer; transition: var(--transition); display: inline-flex; align-items: center; gap: 4px; min-height: 32px; }
+        .filter-toggle.active { background: var(--primary); color: white; border-color: var(--primary); }
+        .filter-toggle:disabled { opacity: 0.4; cursor: not-allowed; }
         /* 主要内容区 */
-        .quiz-content {
-            padding: 20px 18px;
-            flex: 1;
-        }
-        .progress-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-        }
-        .progress-info { display: flex; gap: 16px; align-items: center; }
-        .counter { font-weight: 600; color: var(--text); }
-        .score-display {
-            background: var(--success-light);
-            color: var(--success);
-            padding: 2px 8px;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 0.75rem;
-        }
-        .progress-bar {
-            height: 6px;
-            background: var(--border);
-            border-radius: 3px;
-            margin-bottom: 20px;
-            overflow: hidden;
-        }
-        .progress-fill {
-            height: 100%;
-            width: 0%;
-            background: linear-gradient(90deg, var(--primary), #818cf8);
-            border-radius: 3px;
-            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-        }
-        .progress-fill::after {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-            animation: progressShine 1.5s infinite;
-        }
-        @keyframes progressShine {
-            0% { transform: translateX(-100%); }
-            100% { transform: translateX(100%); }
-        }
-        .question-card {
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-sm);
-            padding: 20px;
-            margin-bottom: 16px;
-            animation: fadeInUp 0.3s ease-out;
-        }
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .question-text {
-            font-size: 1.05rem;
-            font-weight: 600;
-            line-height: 1.7;
-            color: var(--text);
-            display: flex;
-            align-items: baseline;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .question-number { color: var(--primary); font-weight: 700; }
-        .type-tag {
-            display: inline-flex;
-            align-items: center;
-            font-size: 0.65rem;
-            font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 20px;
-            background: var(--primary-light);
-            color: var(--primary);
-            white-space: nowrap;
-        }
+        .quiz-content { padding: 12px 12px calc(120px + var(--safe-bottom)); flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.7rem; color: var(--text-secondary); padding: 0 4px; }
+        .progress-info { display: flex; gap: 10px; align-items: center; }
+        .counter { font-weight: 600; color: var(--text); font-size: 0.75rem; }
+        .score-display { background: var(--success-light); color: var(--success); padding: 2px 8px; border-radius: 20px; font-weight: 600; font-size: 0.65rem; white-space: nowrap; }
+        .progress-bar { height: 5px; background: var(--border); border-radius: 2.5px; margin-bottom: 14px; overflow: hidden; }
+        .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--primary), #818cf8); border-radius: 2.5px; transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+        .progress-fill::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent); animation: progressShine 1.5s infinite; }
+        @keyframes progressShine { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+        .question-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 16px; margin-bottom: 12px; animation: fadeInUp 0.3s ease-out; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .question-text { font-size: 0.95rem; font-weight: 600; line-height: 1.65; color: var(--text); display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+        .question-number { color: var(--primary); font-weight: 700; font-size: 0.9rem; }
+        .type-tag { display: inline-flex; align-items: center; font-size: 0.6rem; font-weight: 700; padding: 2px 7px; border-radius: 20px; background: var(--primary-light); color: var(--primary); white-space: nowrap; }
         .type-tag.single { background: #dbeafe; color: #2563eb; }
         .type-tag.multiple { background: #fef3c7; color: #b45309; }
         .type-tag.truefalse { background: #dcfce7; color: #166534; }
-        .options {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 16px;
-        }
-        .option-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 14px 16px;
-            border: 2px solid var(--border);
-            border-radius: 12px;
-            background: var(--card);
-            cursor: pointer;
-            transition: var(--transition);
-            font-size: 0.95rem;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-            position: relative;
-            overflow: hidden;
-        }
-        .option-item::before {
-            content: '';
-            position: absolute;
-            left: 0; top: 0; bottom: 0;
-            width: 4px;
-            background: transparent;
-            transition: var(--transition);
-        }
+        .options { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+        .option-item { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 2px solid var(--border); border-radius: 10px; background: var(--card); cursor: pointer; transition: var(--transition); font-size: 0.9rem; user-select: none; position: relative; overflow: hidden; min-height: 48px; }
+        .option-item::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: transparent; transition: var(--transition); }
         .option-item:active { transform: scale(0.98); }
-        .option-item:hover {
-            border-color: var(--primary);
-            background: var(--primary-light);
-            transform: translateX(2px);
-        }
+        .option-item:hover { border-color: var(--primary); background: var(--primary-light); transform: translateX(2px); }
         .option-item:hover::before { background: var(--primary); }
-        .option-item.selected {
-            border-color: var(--primary);
-            background: var(--primary-light);
-        }
+        .option-item.selected { border-color: var(--primary); background: var(--primary-light); }
         .option-item.selected::before { background: var(--primary); }
-        .option-item.correct {
-            border-color: var(--success);
-            background: var(--success-light);
-            color: var(--success);
-        }
+        .option-item.correct { border-color: var(--success); background: var(--success-light); color: var(--success); }
         .option-item.correct::before { background: var(--success); }
-        .option-item.wrong {
-            border-color: var(--error);
-            background: var(--error-light);
-            color: var(--error);
-        }
+        .option-item.wrong { border-color: var(--error); background: var(--error-light); color: var(--error); }
         .option-item.wrong::before { background: var(--error); }
         .option-item.disabled { pointer-events: none; opacity: 0.7; }
-        .option-letter {
-            width: 1.5rem;
-            height: 1.5rem;
-            border-radius: 50%;
-            border: 2px solid var(--border);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            flex-shrink: 0;
-            transition: var(--transition);
-            background: var(--card);
-        }
-        .option-item.selected .option-letter,
-        .option-item.correct .option-letter,
-        .option-item.wrong .option-letter {
-            border-color: currentColor;
-            color: inherit;
-            background: currentColor;
-            color: white;
-        }
+        .option-letter { width: 1.3rem; height: 1.3rem; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.7rem; color: var(--text-secondary); flex-shrink: 0; transition: var(--transition); background: var(--card); }
+        .option-item.selected .option-letter, .option-item.correct .option-letter, .option-item.wrong .option-letter { border-color: currentColor; color: inherit; background: currentColor; color: white; }
         .option-item:hover .option-letter { border-color: var(--primary); color: var(--primary); }
-        .option-text { flex: 1; line-height: 1.5; }
-        .answer-hint {
-            margin: 16px 0 8px;
-            padding: 12px 16px;
-            background: var(--success-light);
-            border-left: 4px solid var(--success);
-            color: #166534;
-            font-size: 0.85rem;
-            border-radius: 8px;
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            animation: slideIn 0.3s ease-out;
-        }
-        @keyframes slideIn {
-            from { opacity: 0; transform: translateY(-10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .answer-hint.error {
-            background: var(--error-light);
-            border-left-color: var(--error);
-            color: #991b1b;
-        }
-        .answer-hint.warning {
-            background: var(--warning-light);
-            border-left-color: var(--warning);
-            color: #78350f;
-        }
-        .hint-icon { flex-shrink: 0; font-size: 1rem; margin-top: 1px; }
-        .hint-text { flex: 1; line-height: 1.6; }
+        .option-text { flex: 1; line-height: 1.5; word-break: break-word; }
+        .answer-hint { margin: 12px -16px 0; padding: 10px 16px; background: var(--success-light); border-left: 4px solid var(--success); color: #166534; font-size: 0.8rem; border-radius: 0 0 var(--radius-sm) var(--radius-sm); display: flex; align-items: flex-start; gap: 8px; animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+        .answer-hint.error { background: var(--error-light); border-left-color: var(--error); color: #991b1b; }
+        .answer-hint.warning { background: var(--warning-light); border-left-color: var(--warning); color: #78350f; }
+        .hint-icon { flex-shrink: 0; font-size: 0.9rem; margin-top: 1px; }
+        .hint-text { flex: 1; line-height: 1.5; }
         .hidden { display: none !important; }
-        .btn-row {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 12px;
-            margin-top: 20px;
-            flex-wrap: wrap;
-            padding-top: 16px;
-            border-top: 1px solid var(--border);
-        }
-        .btn-main {
-            padding: 12px 24px;
-            border-radius: 12px;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: var(--transition);
-            touch-action: manipulation;
-            -webkit-tap-highlight-color: transparent;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .btn-main:active { transform: scale(0.97); }
+        /* 底部固定按钮栏 */
+        .btn-bar { position: fixed; bottom: 0; left: 0; right: 0; max-width: 100%; background: linear-gradient(to top, var(--card) 60%, transparent); padding: 8px 12px calc(8px + var(--safe-bottom)); display: flex; justify-content: space-between; align-items: center; gap: 10px; z-index: 20; border-top: 1px solid var(--border); box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.05); flex-wrap: wrap; }
+        .btn-main { padding: 12px 18px; border-radius: 10px; font-weight: 600; border: none; cursor: pointer; font-size: 0.85rem; transition: var(--transition); touch-action: manipulation; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 80px; }
+        .btn-main:active { transform: scale(0.96); }
         .btn-main:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary { background: var(--primary); color: white; flex: 1; max-width: 280px; }
         .btn-primary:hover:not(:disabled) { background: var(--primary-dark); box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
-        .btn-secondary {
-            background: var(--card);
-            border: 2px solid var(--border);
-            color: var(--text-secondary);
-        }
+        .btn-secondary { background: var(--card); border: 2px solid var(--border); color: var(--text-secondary); flex: 1; max-width: 120px; }
         .btn-secondary:hover:not(:disabled) { background: var(--bg); border-color: var(--primary); color: var(--primary); }
-        .btn-group { display: flex; gap: 8px; }
-        .result-area { text-align: center; padding: 40px 20px; }
-        .result-icon { font-size: 4rem; margin-bottom: 16px; animation: bounce 0.6s ease-out; }
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-10px); }
-        }
-        .result-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; color: var(--text); }
-        .score { font-size: 3.5rem; font-weight: 800; background: linear-gradient(135deg, var(--primary), #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 16px 0; line-height: 1; }
-        .stats { display: flex; justify-content: center; gap: 24px; margin: 24px 0; flex-wrap: wrap; }
-        .stat-item { text-align: center; }
-        .stat-value { font-size: 1.5rem; font-weight: 700; color: var(--text); }
-        .stat-label { font-size: 0.75rem; color: var(--text-secondary); margin-top: 4px; }
+        .btn-group { display: flex; gap: 8px; flex: 1; justify-content: flex-end; }
+        /* 结果页面 */
+        .result-area { text-align: center; padding: 40px 16px calc(40px + var(--safe-bottom)); animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .result-icon { font-size: 3.5rem; margin-bottom: 12px; animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        @keyframes popIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+        .result-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 6px; color: var(--text); }
+        .score { font-size: 3rem; font-weight: 800; background: linear-gradient(135deg, var(--primary), #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 12px 0; line-height: 1; }
+        .stats { display: flex; justify-content: center; gap: 16px; margin: 20px 0; flex-wrap: wrap; }
+        .stat-item { text-align: center; background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; min-width: 70px; }
+        .stat-value { font-size: 1.3rem; font-weight: 700; color: var(--text); }
+        .stat-label { font-size: 0.65rem; color: var(--text-secondary); margin-top: 3px; }
         .stat-value.correct { color: var(--success); }
         .stat-value.wrong { color: var(--error); }
         .stat-value.rate { color: var(--primary); }
-
+        .restart-btn { margin-top: 8px; width: 100%; max-width: 300px; }
         /* 错题本弹窗 */
-        .modal-overlay {
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background: rgba(15, 23, 42, 0.5);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 100;
-            padding: 20px;
-            backdrop-filter: blur(4px);
-            animation: fadeIn 0.2s ease-out;
-        }
-        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-        .modal {
-            background: var(--card);
-            border-radius: var(--radius);
-            padding: 0;
-            max-width: 480px;
-            width: 100%;
-            max-height: 80vh;
-            overflow: hidden;
-            box-shadow: var(--shadow-hover);
-            border: 1px solid var(--border);
-            animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(20px) scale(0.95); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 20px;
-            border-bottom: 1px solid var(--border);
-            background: var(--bg);
-        }
-        .modal-header h3 { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
-        .modal-close {
-            width: 32px; height: 32px;
-            border-radius: 50%;
-            border: none;
-            background: transparent;
-            color: var(--text-secondary);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: var(--transition);
-            font-size: 1.2rem;
-        }
+        .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 100; padding: 16px; animation: fadeIn 0.2s ease-out; }
+        .modal { background: var(--card); border-radius: var(--radius); padding: 0; max-width: 100%; width: 100%; max-height: 85vh; overflow: hidden; box-shadow: var(--shadow-hover); border: 1px solid var(--border); animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px) scale(0.95); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid var(--border); background: var(--bg); position: sticky; top: 0; z-index: 10; }
+        .modal-header h3 { font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+        .modal-close { width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: var(--transition); font-size: 1.1rem; }
         .modal-close:hover { background: var(--border); color: var(--text); }
-        .modal-body { padding: 16px 20px; max-height: 60vh; overflow-y: auto; }
+        .modal-body { padding: 12px 16px; max-height: 65vh; overflow-y: auto; -webkit-overflow-scrolling: touch; }
         .wrong-list { display: flex; flex-direction: column; gap: 8px; }
-        .wrong-list-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 12px;
-            padding: 12px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            transition: var(--transition);
-            background: var(--card);
-        }
-        .wrong-list-item:hover { border-color: var(--primary); background: var(--primary-light); transform: translateX(4px); }
+        .wrong-list-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 0.8rem; transition: var(--transition); background: var(--card); min-height: 44px; }
+        .wrong-list-item:hover { border-color: var(--primary); background: var(--primary-light); }
+        .wrong-list-item:active { transform: scale(0.98); }
         .wrong-item-content { flex: 1; min-width: 0; }
-        .wrong-item-question { font-weight: 600; margin-bottom: 6px; line-height: 1.5; }
-        .wrong-item-meta { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-size: 0.7rem; }
-        .wrong-item-type { padding: 2px 8px; border-radius: 12px; font-weight: 600; }
+        .wrong-item-question { font-weight: 600; margin-bottom: 4px; line-height: 1.5; }
+        .wrong-item-meta { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: 0.65rem; }
+        .wrong-item-type { padding: 1px 7px; border-radius: 12px; font-weight: 600; }
         .wrong-item-type.single { background: #dbeafe; color: #2563eb; }
         .wrong-item-type.multiple { background: #fef3c7; color: #b45309; }
         .wrong-item-type.truefalse { background: #dcfce7; color: #166534; }
-        .wrong-item-answer { color: var(--error); font-size: 0.75rem; }
-        .wrong-item-arrow { color: var(--text-muted); font-size: 1.2rem; flex-shrink: 0; margin-top: 2px; }
-        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-muted); }
-        .empty-state .icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.5; }
-        .modal-footer {
-            display: flex;
-            gap: 10px;
-            padding: 16px 20px;
-            border-top: 1px solid var(--border);
-            background: var(--bg);
-            flex-wrap: wrap;
-        }
-        .btn-footer { flex: 1; min-width: 120px; }
-
-        /* 筛选面板 */
-        .filter-panel {
-            background: var(--bg);
-            border-top: 1px solid var(--border);
-            padding: 12px 16px;
-            display: none;
-        }
-        .filter-panel.show { display: block; animation: slideDown 0.2s ease-out; }
-        .filter-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-        .filter-label { font-size: 0.75rem; color: var(--text-secondary); font-weight: 600; white-space: nowrap; }
-        .filter-toggles { display: flex; gap: 8px; flex-wrap: wrap; flex: 1; }
-        .filter-toggle {
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            border: 1px solid var(--border);
-            background: var(--card);
-            color: var(--text-secondary);
-            cursor: pointer;
-            transition: var(--transition);
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .filter-toggle.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-        }
-        .filter-toggle:disabled { opacity: 0.4; cursor: not-allowed; }
-
+        .wrong-item-answer { color: var(--error); font-size: 0.7rem; }
+        .wrong-item-arrow { color: var(--text-muted); font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+        .empty-state { text-align: center; padding: 32px 16px; color: var(--text-muted); }
+        .empty-state .icon { font-size: 2.5rem; margin-bottom: 10px; opacity: 0.5; }
+        .modal-footer { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg); position: sticky; bottom: 0; z-index: 10; flex-wrap: wrap; }
+        .btn-footer { flex: 1; min-width: 110px; }
+        /* 空状态/无题目提示 */
+        .no-questions { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+        .no-questions .icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.5; }
+        .no-questions p { font-size: 0.9rem; margin-bottom: 8px; }
+        .no-questions .hint { font-size: 0.75rem; opacity: 0.7; }
         /* 手机端微调 */
-        @media (max-width: 500px) {
-            .app-title { font-size: 1rem; padding: 14px 12px; }
-            .app-title span { font-size: 1.2rem; }
-            .toolbar { padding: 8px 10px; gap: 6px; }
-            .btn { padding: 6px 10px; font-size: 0.7rem; }
-            .quiz-content { padding: 16px 14px; }
-            .question-card { padding: 16px; }
-            .question-text { font-size: 1rem; }
-            .option-item { font-size: 0.9rem; padding: 12px 14px; }
-            .option-letter { width: 1.3rem; height: 1.3rem; font-size: 0.75rem; }
-            .btn-main { font-size: 0.85rem; padding: 10px 18px; }
-            .score { font-size: 2.8rem; }
-            .stat-value { font-size: 1.2rem; }
-            .modal { max-height: 85vh; margin: 10px; }
-            .filter-toggle { padding: 5px 10px; font-size: 0.7rem; }
-        }
         @media (max-width: 380px) {
-            .progress-info { gap: 8px; }
-            .btn-row { flex-direction: column-reverse; align-items: stretch; }
-            .btn-group { width: 100%; justify-content: space-between; }
-            .btn-main { flex: 1; justify-content: center; }
+            .btn { padding: 5px 8px; font-size: 0.65rem; }
+            .filter-toggle { padding: 4px 8px; font-size: 0.6rem; }
+            .progress-info { gap: 6px; }
+            .question-text { font-size: 0.9rem; }
+            .option-item { font-size: 0.85rem; padding: 10px 12px; }
+            .option-letter { width: 1.15rem; height: 1.15rem; font-size: 0.65rem; }
+            .btn-main { font-size: 0.8rem; padding: 10px 14px; }
+            .score { font-size: 2.5rem; }
+            .stat-value { font-size: 1.1rem; }
+            .modal { max-height: 90vh; margin: 8px; border-radius: 12px; }
+        }
+        @media (max-height: 500px) and (orientation: landscape) {
+            .app-title { padding: 8px 16px 6px; font-size: 0.9rem; }
+            .toolbar { padding: 6px 10px; top: 44px; top: calc(44px + var(--safe-top)); }
+            .filter-panel { top: 90px; top: calc(90px + var(--safe-top)); }
+            .quiz-content { padding-bottom: calc(100px + var(--safe-bottom)); }
+            .btn-bar { padding: 6px 10px calc(6px + var(--safe-bottom)); }
+            .result-area { padding: 20px 16px calc(20px + var(--safe-bottom)); }
+        }
+        /* 减少动画偏好 */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
         }
     </style>
 </head>
@@ -669,7 +295,7 @@
     <div class="container">
         <!-- 页面大标题 -->
         <div class="app-title">
-            <span class="app-title-text"><span>📚</span> 公卫刷题大法 <span>⚕️</span></span>
+            <span>📚</span> 公卫刷题大法 <span>⚕️</span>
         </div>
 
         <!-- 顶部工具栏 -->
@@ -725,12 +351,11 @@
                     <div class="options" id="options-container"></div>
                     <div id="answer-hint" class="answer-hint hidden"></div>
                 </div>
-                <div class="btn-row">
-                    <button class="btn-main btn-secondary" id="prev-btn" disabled>← 上一题</button>
-                    <div class="btn-group">
-                        <button class="btn-main btn-primary hidden" id="submit-multi-btn">确认提交</button>
-                        <button class="btn-main btn-primary" id="next-btn">下一题 →</button>
-                    </div>
+                <!-- 无题目提示 -->
+                <div id="no-questions" class="no-questions hidden">
+                    <div class="icon">📭</div>
+                    <p>暂无符合条件的题目</p>
+                    <p class="hint">请调整筛选条件或切换题型</p>
                 </div>
             </div>
 
@@ -753,7 +378,16 @@
                         <div class="stat-label">正确率</div>
                     </div>
                 </div>
-                <button class="btn-main btn-primary" id="restart-btn" style="margin-top:8px;">再来一次</button>
+                <button class="btn-main btn-primary restart-btn" id="restart-btn">再来一次</button>
+            </div>
+        </div>
+
+        <!-- 底部固定按钮栏 -->
+        <div class="btn-bar" id="btn-bar">
+            <button class="btn-main btn-secondary" id="prev-btn" disabled>← 上一题</button>
+            <div class="btn-group">
+                <button class="btn-main btn-primary hidden" id="submit-multi-btn">确认提交</button>
+                <button class="btn-main btn-primary" id="next-btn">下一题 →</button>
             </div>
         </div>
     </div>
@@ -33874,12 +33508,13 @@
         let isAnswered = false;
         let currentMode = 'sequential';
         let currentTypeFilter = 'all';
-        let excludeTrueTruefalse = false;  // 排除答案为"正确"的判断题
-        let excludeAllMultiple = false;    // 排除全选的多选题
+        let excludeTrueTruefalse = false;
+        let excludeAllMultiple = false;
 
         // DOM 元素
         const quizArea = document.getElementById('quiz-area');
         const resultArea = document.getElementById('result-area');
+        const noQuestionsEl = document.getElementById('no-questions');
         const questionCard = document.getElementById('question-card');
         const questionText = document.getElementById('question-text');
         const optionsContainer = document.getElementById('options-container');
@@ -33911,6 +33546,7 @@
         const filterPanel = document.getElementById('filter-panel');
         const excludeTrueTruefalseBtn = document.getElementById('exclude-true-truefalse');
         const excludeAllMultipleBtn = document.getElementById('exclude-all-multiple');
+        const btnBar = document.getElementById('btn-bar');
 
         // ======================= 工具函数 =======================
         function shuffleArray(array) {
@@ -33928,37 +33564,18 @@
         }
 
         function getCorrectIndices(question) {
-            if (question.type === 'truefalse') {
-                return question.answer === '正确' ? [0] : [1];
-            }
-            if (question.type === 'single') {
-                const letter = question.answer.trim().toUpperCase();
-                return [letter.charCodeAt(0) - 65];
-            }
-            if (question.type === 'multiple') {
-                return question.answer.split(',').map(s => s.trim().toUpperCase().charCodeAt(0) - 65);
-            }
+            if (question.type === 'truefalse') return question.answer === '正确' ? [0] : [1];
+            if (question.type === 'single') return [question.answer.trim().toUpperCase().charCodeAt(0) - 65];
+            if (question.type === 'multiple') return question.answer.split(',').map(s => s.trim().toUpperCase().charCodeAt(0) - 65);
             return [];
         }
 
-        function arraysEqual(a, b) {
-            return a.length === b.length && a.every((val, i) => val === b[i]);
-        }
+        function arraysEqual(a, b) { return a.length === b.length && a.every((val, i) => val === b[i]); }
 
         function getAnswerText(question) {
-            if (question.type === 'truefalse') {
-                return question.answer;
-            }
-            if (question.type === 'single') {
-                const idx = question.answer.trim().toUpperCase().charCodeAt(0) - 65;
-                return question.options[idx] || '';
-            }
-            if (question.type === 'multiple') {
-                return question.answer.split(',').map(s => {
-                    const idx = s.trim().toUpperCase().charCodeAt(0) - 65;
-                    return question.options[idx] || '';
-                }).join('、');
-            }
+            if (question.type === 'truefalse') return question.answer;
+            if (question.type === 'single') { const idx = question.answer.trim().toUpperCase().charCodeAt(0) - 65; return question.options[idx] || ''; }
+            if (question.type === 'multiple') return question.answer.split(',').map(s => { const idx = s.trim().toUpperCase().charCodeAt(0) - 65; return question.options[idx] || ''; }).join('、');
             return '';
         }
 
@@ -33970,20 +33587,17 @@
 
         // ======================= 核心功能 =======================
         function getFilteredQuestions() {
-            let filtered = questionBank.filter(q => {
-                // 类型筛选
+            return questionBank.filter(q => {
                 if (currentTypeFilter !== 'all' && q.type !== currentTypeFilter) return false;
-                // 排除"正确"的判断题
                 if (excludeTrueTruefalse && q.type === 'truefalse' && q.answer === '正确') return false;
-                // 排除全选的多选题
                 if (excludeAllMultiple && q.type === 'multiple' && isAllSelectedMultiple(q)) return false;
                 return true;
             });
-            return currentMode === 'random' ? shuffleArray(filtered) : filtered;
         }
 
         function initQuiz() {
-            currentQuestions = getFilteredQuestions();
+            const baseQuestions = getFilteredQuestions();
+            currentQuestions = currentMode === 'random' ? shuffleArray(baseQuestions) : baseQuestions;
             currentIndex = 0;
             score = 0;
             selectedOptions = [];
@@ -33992,43 +33606,47 @@
             updateProgress();
             updateWrongBadge();
             updateResultStats();
+            updateUIState();
         }
 
         function renderQuestion() {
-            if (currentIndex >= currentQuestions.length) {
-                showResult();
+            const total = currentQuestions.length;
+            if (total === 0) {
+                quizArea.querySelector('.progress-header').style.display = 'none';
+                quizArea.querySelector('.progress-bar').style.display = 'none';
+                questionCard.classList.add('hidden');
+                noQuestionsEl.classList.remove('hidden');
+                btnBar.style.display = 'none';
                 return;
             }
+            quizArea.querySelector('.progress-header').style.display = 'flex';
+            quizArea.querySelector('.progress-bar').style.display = 'block';
+            questionCard.classList.remove('hidden');
+            noQuestionsEl.classList.add('hidden');
+            btnBar.style.display = 'flex';
+
             const q = currentQuestions[currentIndex];
             questionCard.style.animation = 'none';
             requestAnimationFrame(() => { questionCard.style.animation = 'fadeInUp 0.3s ease-out'; });
 
-            questionText.innerHTML = `
-                <span class="question-number">${currentIndex + 1}.</span>
-                ${q.question}
-                <span class="type-tag ${q.type}">${getTypeLabel(q.type)}</span>
-            `;
+            questionText.innerHTML = `<span class="question-number">${currentIndex + 1}.</span>${q.question}<span class="type-tag ${q.type}">${getTypeLabel(q.type)}</span>`;
             optionsContainer.innerHTML = '';
             selectedOptions = [];
             isAnswered = false;
             answerHint.classList.add('hidden', 'error', 'warning');
-            answerHint.textContent = '';
+            answerHint.innerHTML = '';
 
             q.options.forEach((opt, idx) => {
                 const div = document.createElement('div');
                 div.className = 'option-item';
                 div.dataset.index = idx;
-                div.innerHTML = `
-                    <span class="option-letter">${String.fromCharCode(65 + idx)}</span>
-                    <span class="option-text">${opt}</span>
-                `;
+                div.innerHTML = `<span class="option-letter">${String.fromCharCode(65 + idx)}</span><span class="option-text">${opt}</span>`;
                 div.addEventListener('click', () => selectOption(div, idx, q));
                 optionsContainer.appendChild(div);
             });
 
-            // 更新按钮状态
             prevBtn.disabled = currentIndex === 0;
-            const isLast = currentIndex === currentQuestions.length - 1;
+            const isLast = currentIndex === total - 1;
             nextBtn.textContent = isLast ? '查看结果 →' : '下一题 →';
             submitMultiBtn.classList.add('hidden');
             nextBtn.disabled = false;
@@ -34040,12 +33658,10 @@
 
         function selectOption(element, idx, question) {
             if (isAnswered) return;
-
             if (question.type === 'multiple') {
                 element.classList.toggle('selected');
-                const index = selectedOptions.indexOf(idx);
-                if (index > -1) selectedOptions.splice(index, 1);
-                else selectedOptions.push(idx);
+                const i = selectedOptions.indexOf(idx);
+                if (i > -1) selectedOptions.splice(i, 1); else selectedOptions.push(idx);
             } else {
                 document.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
                 element.classList.add('selected');
@@ -34062,11 +33678,8 @@
             document.querySelectorAll('.option-item').forEach((el, i) => {
                 el.classList.add('disabled');
                 el.classList.remove('selected', 'correct', 'wrong');
-                if (correctIndices.includes(i)) {
-                    el.classList.add('correct');
-                } else if (selectedOptions.includes(i)) {
-                    el.classList.add('wrong');
-                }
+                if (correctIndices.includes(i)) el.classList.add('correct');
+                else if (selectedOptions.includes(i)) el.classList.add('wrong');
             });
 
             if (isCorrect) {
@@ -34085,246 +33698,111 @@
         }
 
         function recordWrongQuestion(question) {
-            const exists = wrongQuestions.some(wq => wq.id === question.id);
-            if (!exists) {
-                wrongQuestions.push({
-                    ...question,
-                    userAnswer: selectedOptions.map(i => question.options[i]).join('、'),
-                    timestamp: Date.now()
-                });
+            if (!wrongQuestions.some(wq => wq.id === question.id)) {
+                wrongQuestions.push({ ...question, userAnswer: selectedOptions.map(i => question.options[i]).join('、'), timestamp: Date.now() });
                 localStorage.setItem('wrongQuestions', JSON.stringify(wrongQuestions));
                 updateWrongBadge();
             }
         }
 
-        function updateWrongBadge() {
-            wrongBookBtn.dataset.count = wrongQuestions.length;
-        }
-
-        function updateScoreDisplay() {
-            scoreDisplay.textContent = `✅ ${score} 分`;
-        }
-
+        function updateWrongBadge() { wrongBookBtn.dataset.count = wrongQuestions.length; }
+        function updateScoreDisplay() { scoreDisplay.textContent = `✅ ${score} 分`; }
         function updateProgress() {
             const total = currentQuestions.length;
             counter.textContent = `${Math.min(currentIndex + 1, total)} / ${total}`;
-            const percent = total > 0 ? ((currentIndex + 1) / total) * 100 : 0;
-            progressFill.style.width = `${Math.min(percent, 100)}%`;
+            progressFill.style.width = total > 0 ? `${Math.min(((currentIndex + 1) / total) * 100, 100)}%` : '0%';
         }
-
         function updateResultStats() {
-            const correct = score;
-            const wrong = currentIndex - score;
-            const total = currentQuestions.length;
+            const correct = score, wrong = currentIndex - score, total = currentQuestions.length;
             const rate = total > 0 ? Math.round((correct / total) * 100) : 0;
-            statCorrect.textContent = correct;
-            statWrong.textContent = wrong;
-            statRate.textContent = `${rate}%`;
+            statCorrect.textContent = correct; statWrong.textContent = wrong; statRate.textContent = `${rate}%`;
         }
 
         function showResult() {
             quizArea.classList.add('hidden');
             resultArea.classList.remove('hidden');
+            btnBar.style.display = 'none';
             updateResultStats();
             finalScore.textContent = `${score} / ${currentQuestions.length}`;
         }
 
         function nextQuestion() {
-            if (currentIndex < currentQuestions.length - 1) {
-                currentIndex++;
-                renderQuestion();
-                updateProgress();
-            } else {
-                showResult();
-            }
+            if (currentIndex < currentQuestions.length - 1) { currentIndex++; renderQuestion(); updateProgress(); }
+            else showResult();
+        }
+        function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); updateProgress(); } }
+
+        function updateUIState() {
+            // 结果页隐藏底部栏，其余显示
+            btnBar.style.display = resultArea.classList.contains('hidden') ? 'flex' : 'none';
         }
 
-        function prevQuestion() {
-            if (currentIndex > 0) {
-                currentIndex--;
-                renderQuestion();
-                updateProgress();
-            }
-        }
-
-        // ======================= 错题本功能 =======================
-        function openWrongModal() {
-            wrongModal.classList.remove('hidden');
-            renderWrongList();
-        }
-
-        function closeWrongModalFn() {
-            wrongModal.classList.add('hidden');
-        }
-
+        // ======================= 错题本 =======================
+        function openWrongModal() { wrongModal.classList.remove('hidden'); renderWrongList(); }
+        function closeWrongModalFn() { wrongModal.classList.add('hidden'); }
         function renderWrongList() {
-            if (wrongQuestions.length === 0) {
-                wrongList.innerHTML = '';
-                wrongEmpty.classList.remove('hidden');
-                return;
-            }
+            if (wrongQuestions.length === 0) { wrongList.innerHTML = ''; wrongEmpty.classList.remove('hidden'); return; }
             wrongEmpty.classList.add('hidden');
             wrongList.innerHTML = '';
             wrongQuestions.forEach((wq, idx) => {
                 const div = document.createElement('div');
                 div.className = 'wrong-list-item';
-                div.innerHTML = `
-                    <div class="wrong-item-content">
-                        <div class="wrong-item-question">${wq.question}</div>
-                        <div class="wrong-item-meta">
-                            <span class="wrong-item-type ${wq.type}">${getTypeLabel(wq.type)}</span>
-                            <span class="wrong-item-answer">你的答案: ${wq.userAnswer || '无'}</span>
-                        </div>
-                    </div>
-                    <span class="wrong-item-arrow">›</span>
-                `;
+                div.innerHTML = `<div class="wrong-item-content"><div class="wrong-item-question">${wq.question}</div><div class="wrong-item-meta"><span class="wrong-item-type ${wq.type}">${getTypeLabel(wq.type)}</span><span class="wrong-item-answer">你的答案: ${wq.userAnswer || '无'}</span></div></div><span class="wrong-item-arrow">›</span>`;
                 div.addEventListener('click', () => reviewWrongQuestion(idx));
                 wrongList.appendChild(div);
             });
         }
-
         function reviewWrongQuestion(index) {
             const wq = wrongQuestions[index];
-            currentQuestions = [wq];
-            currentIndex = 0;
-            score = 0;
+            currentQuestions = [wq]; currentIndex = 0; score = 0;
             closeWrongModalFn();
-            quizArea.classList.remove('hidden');
-            resultArea.classList.add('hidden');
-            renderQuestion();
-            updateProgress();
+            quizArea.classList.remove('hidden'); resultArea.classList.add('hidden');
+            renderQuestion(); updateProgress(); updateUIState();
         }
+        function clearWrongQuestions() { if (confirm('确定要清空错题本吗？此操作不可恢复。')) { wrongQuestions = []; localStorage.removeItem('wrongQuestions'); updateWrongBadge(); renderWrongList(); } }
+        function reviewAllWrong() { if (wrongQuestions.length === 0) return; currentQuestions = [...wrongQuestions]; currentIndex = 0; score = 0; closeWrongModalFn(); quizArea.classList.remove('hidden'); resultArea.classList.add('hidden'); renderQuestion(); updateProgress(); updateUIState(); }
 
-        function clearWrongQuestions() {
-            if (confirm('确定要清空错题本吗？此操作不可恢复。')) {
-                wrongQuestions = [];
-                localStorage.removeItem('wrongQuestions');
-                updateWrongBadge();
-                renderWrongList();
-            }
-        }
-
-        function reviewAllWrong() {
-            if (wrongQuestions.length === 0) return;
-            currentQuestions = [...wrongQuestions];
-            currentIndex = 0;
-            score = 0;
-            closeWrongModalFn();
-            quizArea.classList.remove('hidden');
-            resultArea.classList.add('hidden');
-            renderQuestion();
-            updateProgress();
-        }
-
-        // ======================= 搜索功能 =======================
+        // ======================= 搜索 =======================
         searchInput.addEventListener('input', () => {
-            const keyword = searchInput.value.trim().toLowerCase();
-            if (!keyword) {
-                searchDropdown.classList.remove('show');
-                return;
-            }
-            const matches = questionBank.filter(q =>
-                q.question.toLowerCase().includes(keyword) ||
-                q.id.toString().includes(keyword)
-            ).slice(0, 20);
-            if (matches.length > 0) {
-                searchDropdown.innerHTML = matches.map(q =>
-                    `<div class="search-item" data-id="${q.id}">
-                        <span class="id">${q.id}</span>
-                        <span class="type-tag ${q.type}">${getTypeLabel(q.type)}</span>
-                        ${q.question.substring(0, 50)}...
-                    </div>`
-                ).join('');
-                searchDropdown.classList.add('show');
-            } else {
-                searchDropdown.classList.remove('show');
-            }
+            const kw = searchInput.value.trim().toLowerCase();
+            if (!kw) { searchDropdown.classList.remove('show'); return; }
+            const matches = questionBank.filter(q => q.question.toLowerCase().includes(kw) || q.id.toString().includes(kw)).slice(0, 20);
+            searchDropdown.innerHTML = matches.length ? matches.map(q => `<div class="search-item" data-id="${q.id}"><span class="id">${q.id}</span><span class="type-tag ${q.type}">${getTypeLabel(q.type)}</span>${q.question.substring(0, 50)}...</div>`).join('') : '';
+            searchDropdown.classList.toggle('show', matches.length > 0);
         });
-
         searchDropdown.addEventListener('click', e => {
             const item = e.target.closest('.search-item');
             if (item) {
-                const id = parseInt(item.dataset.id);
-                const idx = questionBank.findIndex(q => q.id === id);
-                if (idx !== -1) {
-                    currentQuestions = [questionBank[idx]];
-                    currentIndex = 0;
-                    score = 0;
-                    quizArea.classList.remove('hidden');
-                    resultArea.classList.add('hidden');
-                    renderQuestion();
-                    updateProgress();
-                }
-                searchDropdown.classList.remove('show');
-                searchInput.value = '';
+                const id = parseInt(item.dataset.id), idx = questionBank.findIndex(q => q.id === id);
+                if (idx !== -1) { currentQuestions = [questionBank[idx]]; currentIndex = 0; score = 0; quizArea.classList.remove('hidden'); resultArea.classList.add('hidden'); renderQuestion(); updateProgress(); updateUIState(); }
+                searchDropdown.classList.remove('show'); searchInput.value = '';
             }
         });
+        document.addEventListener('click', e => { if (!searchInput.contains(e.target) && !searchDropdown.contains(e.target)) searchDropdown.classList.remove('show'); });
 
-        document.addEventListener('click', e => {
-            if (!searchInput.contains(e.target) && !searchDropdown.contains(e.target)) {
-                searchDropdown.classList.remove('show');
-            }
-        });
+        // ======================= 筛选面板 =======================
+        filterToggleBtn.addEventListener('click', () => { filterPanel.classList.toggle('show'); filterToggleBtn.classList.toggle('active', filterPanel.classList.contains('show')); });
 
-        // ======================= 筛选面板切换 =======================
-        filterToggleBtn.addEventListener('click', () => {
-            filterPanel.classList.toggle('show');
-            filterToggleBtn.classList.toggle('active', filterPanel.classList.contains('show'));
-        });
+        // ======================= 排除筛选 =======================
+        excludeTrueTruefalseBtn.addEventListener('click', () => { excludeTrueTruefalse = !excludeTrueTruefalse; excludeTrueTruefalseBtn.classList.toggle('active', excludeTrueTruefalse); initQuiz(); });
+        excludeAllMultipleBtn.addEventListener('click', () => { excludeAllMultiple = !excludeAllMultiple; excludeAllMultipleBtn.classList.toggle('active', excludeAllMultiple); initQuiz(); });
 
-        // ======================= 排除筛选按钮 =======================
-        excludeTrueTruefalseBtn.addEventListener('click', () => {
-            excludeTrueTruefalse = !excludeTrueTruefalse;
-            excludeTrueTruefalseBtn.classList.toggle('active', excludeTrueTruefalse);
-            initQuiz();
-        });
-
-        excludeAllMultipleBtn.addEventListener('click', () => {
-            excludeAllMultiple = !excludeAllMultiple;
-            excludeAllMultipleBtn.classList.toggle('active', excludeAllMultiple);
-            initQuiz();
-        });
-
-        // ======================= 模式/类型切换 =======================
-        modeSequentialBtn.addEventListener('click', () => {
-            modeSequentialBtn.classList.add('active');
-            modeRandomBtn.classList.remove('active');
-            currentMode = 'sequential';
-            initQuiz();
-        });
-        modeRandomBtn.addEventListener('click', () => {
-            modeRandomBtn.classList.add('active');
-            modeSequentialBtn.classList.remove('active');
-            currentMode = 'random';
-            initQuiz();
-        });
-
-        typeFilters.forEach(btn => {
-            btn.addEventListener('click', () => {
-                typeFilters.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                currentTypeFilter = btn.dataset.type;
-                initQuiz();
-            });
-        });
+        // ======================= 模式/类型 =======================
+        modeSequentialBtn.addEventListener('click', () => { modeSequentialBtn.classList.add('active'); modeRandomBtn.classList.remove('active'); currentMode = 'sequential'; initQuiz(); });
+        modeRandomBtn.addEventListener('click', () => { modeRandomBtn.classList.add('active'); modeSequentialBtn.classList.remove('active'); currentMode = 'random'; initQuiz(); });
+        typeFilters.forEach(btn => btn.addEventListener('click', () => { typeFilters.forEach(b => b.classList.remove('active')); btn.classList.add('active'); currentTypeFilter = btn.dataset.type; initQuiz(); }));
 
         // ======================= 事件绑定 =======================
         nextBtn.addEventListener('click', nextQuestion);
         prevBtn.addEventListener('click', prevQuestion);
-        submitMultiBtn.addEventListener('click', () => {
-            const q = currentQuestions[currentIndex];
-            checkAnswer(q);
-        });
+        submitMultiBtn.addEventListener('click', () => checkAnswer(currentQuestions[currentIndex]));
         restartBtn.addEventListener('click', initQuiz);
         wrongBookBtn.addEventListener('click', openWrongModal);
         closeWrongModal.addEventListener('click', closeWrongModalFn);
         reviewWrongBtn.addEventListener('click', reviewAllWrong);
         clearWrongBtn.addEventListener('click', clearWrongQuestions);
 
-        // 点击模态框背景关闭
-        wrongModal.addEventListener('click', e => {
-            if (e.target === wrongModal) closeWrongModalFn();
-        });
+        wrongModal.addEventListener('click', e => { if (e.target === wrongModal) closeWrongModalFn(); });
 
         // ======================= 初始化 =======================
         initQuiz();
